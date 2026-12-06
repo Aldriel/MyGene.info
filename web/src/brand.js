@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Maxime Ethier - Consultant en Bioinformatique/Biocomputing Consultant
+ * Copyright 2026 Metabolix
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,14 +15,13 @@
  */
 
 /**
- * Application and author identity. The author's title and website are translated (see the
+ * Application and brand identity. Website title is translated (see the
  * `brand.*` messages).
  */
 export const BRAND = {
   application: 'MyGene Explorer',
-  author: 'Maxime Ethier',
-  email: 'contact@maximeethier.com',
-  kofi: 'https://ko-fi.com/K1S228CL7A',
+  author: 'Metabolix',
+  email: 'support@metabolix.ca',
   // Licence text, published next to the application by the build (see vite.config.js).
   license: `${import.meta.env.BASE_URL}LICENSE.txt`,
 }

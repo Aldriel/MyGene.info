@@ -100,13 +100,13 @@ class PdfReportTest {
                     List<String> uris = page.getAnnotations().stream()
                             .map(a -> ((PDActionURI) ((PDAnnotationLink) a).getAction()).getURI())
                             .toList();
-                    assertEquals(List.of(website, "mailto:contact@maximeethier.com"), uris);
+                    assertEquals(List.of(website, "mailto:support@metabolix.ca"), uris);
                 }
             }
         }
-        assertEquals("https://www.maximeethier.com/en", ENGLISH.get("brand.website"));
-        assertEquals("https://www.maximeethier.com", FRENCH.get("brand.website"));
-        assertEquals("Maxime Ethier - Consultant en Bio-informatique", FRENCH.get("brand.title"));
+        assertEquals("https://metabolix.ca", ENGLISH.get("brand.website"));
+        assertEquals("https://metabolix.ca", FRENCH.get("brand.website"));
+        assertEquals("Metabolix", FRENCH.get("brand.title"));
     }
 
     @Test
@@ -224,7 +224,7 @@ class PdfReportTest {
         try (PDDocument document = Loader.loadPDF(file.toFile())) {
             assertEquals("BRCA1 - ClinVar variant report",
                     document.getDocumentInformation().getTitle());
-            assertEquals("Maxime Ethier - Biocomputing Consultant",
+            assertEquals("Metabolix",
                     document.getDocumentInformation().getAuthor());
             assertEquals(PDRectangle.LETTER.getWidth(),
                     document.getPage(0).getMediaBox().getWidth());

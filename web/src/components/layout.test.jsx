@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Maxime Ethier - Consultant en Bioinformatique/Biocomputing Consultant
+ * Copyright 2026 Metabolix - Consultant en Bioinformatique/Biocomputing Consultant
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -141,39 +141,34 @@ describe('Welcome', () => {
 })
 
 describe('Footer', () => {
-  it('signs with the English business title, contact, licence, availability and Ko-fi', () => {
+  it('signs with the English brand title, contact, licence and tagline', () => {
     renderWithI18n(<Footer />)
 
     expect(
-      screen.getByRole('link', { name: '© 2026 Maxime Ethier - Biocomputing Consultant' }),
-    ).toHaveAttribute('href', 'https://www.maximeethier.com/en')
-    expect(screen.getByRole('link', { name: 'contact@maximeethier.com' })).toHaveAttribute(
+      screen.getByRole('link', { name: '© 2026 Metabolix' }),
+    ).toHaveAttribute('href', 'https://metabolix.ca')
+    expect(screen.getByRole('link', { name: 'support@metabolix.ca' })).toHaveAttribute(
       'href',
-      'mailto:contact@maximeethier.com',
+      'mailto:support@metabolix.ca',
     )
     expect(screen.getByRole('link', { name: 'Apache License 2.0' })).toHaveAttribute(
       'href',
       expect.stringMatching(/LICENSE\.txt$/),
     )
     expect(
-      screen.getByText('Available for bioinformatics contracts or employment.'),
+      screen.getByText('Bioinformatics applications for research.'),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Support me on Ko-fi' })).toHaveAttribute(
-      'href',
-      'https://ko-fi.com/K1S228CL7A',
-    )
   })
 
   it('signs with the French business title and website', () => {
     renderWithI18n(<Footer />, { language: 'fr' })
 
     expect(
-      screen.getByRole('link', { name: '© 2026 Maxime Ethier - Consultant en Bio-informatique' }),
-    ).toHaveAttribute('href', 'https://www.maximeethier.com')
+      screen.getByRole('link', { name: '© 2026 Metabolix' }),
+    ).toHaveAttribute('href', 'https://metabolix.ca')
     expect(
-      screen.getByText('Disponible pour des contrats ou un emploi en bio-informatique.'),
+      screen.getByText('Applications de bio-informatique pour la recherche.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Licence Apache 2.0' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Soutenez-moi sur Ko-fi' })).toBeInTheDocument()
   })
 })

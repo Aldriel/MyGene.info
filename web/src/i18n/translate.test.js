@@ -50,10 +50,10 @@ describe('messages', () => {
   })
 
   it('signs with the translated business title and website', () => {
-    expect(MESSAGES.en['brand.title']).toBe('Maxime Ethier - Biocomputing Consultant')
-    expect(MESSAGES.en['brand.website']).toBe('https://www.maximeethier.com/en')
-    expect(MESSAGES.fr['brand.title']).toBe('Maxime Ethier - Consultant en Bio-informatique')
-    expect(MESSAGES.fr['brand.website']).toBe('https://www.maximeethier.com')
+    expect(MESSAGES.en['brand.title']).toBe('Metabolix')
+    expect(MESSAGES.en['brand.website']).toBe('https://metabolix.ca')
+    expect(MESSAGES.fr['brand.title']).toBe('Metabolix')
+    expect(MESSAGES.fr['brand.website']).toBe('https://metabolix.ca')
   })
 })
 

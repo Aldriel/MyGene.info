@@ -26,11 +26,10 @@ public final class AppInfo {
     /** Name of the application, shown in the title bar and the About dialog. */
     public static final String NAME = "MyGene Explorer";
     /** Author of the application. */
-    public static final String AUTHOR = "Maxime Ethier";
+    public static final String AUTHOR = "Metabolix";
     /** Contact address shown in the About dialog. */
-    public static final String CONTACT_EMAIL = "contact@maximeethier.com";
-    /** Ko-fi page of the author, opened by the support button of the footer. */
-    public static final String KOFI_URL = "https://ko-fi.com/K1S228CL7A";
+    public static final String CONTACT_EMAIL = "support@metabolix.ca";
+
     /** Text of the licence under which the application is distributed. */
     public static final String LICENSE_URL = "https://www.apache.org/licenses/LICENSE-2.0";
 
