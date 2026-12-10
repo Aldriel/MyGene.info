@@ -49,7 +49,7 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'MyGene Explorer' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Explore a human gene' })).toBeInTheDocument()
-    expect(screen.getByText('© 2026 Maxime Ethier - Biocomputing Consultant')).toBeInTheDocument()
+    expect(screen.getByText('© 2026 Metabolix')).toBeInTheDocument()
     expect(document.title).toBe('MyGene Explorer')
   })
 
@@ -143,7 +143,7 @@ describe('App', () => {
     )
     expect(screen.getByRole('button', { name: 'Rechercher' })).toBeInTheDocument()
     expect(
-      screen.getByText('© 2026 Maxime Ethier - Consultant en Bio-informatique'),
+      screen.getByText('© 2026 Metabolix'),
     ).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('fr')
     expect(storedPreferences().language).toBe('fr')

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Maxime Ethier - Consultant en Bioinformatique/Biocomputing Consultant
+ * Copyright 2026 Metabolix - Consultant en Bioinformatique/Biocomputing Consultant
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -118,14 +118,12 @@ const en = {
   'pdf.generated': 'Generated {date} by {app} {version}',
   'pdf.page': 'Page {page} of {pages}',
 
-  'brand.title': 'Maxime Ethier - Biocomputing Consultant',
-  'brand.website': 'https://www.maximeethier.com/en',
+  'brand.title': 'Metabolix',
+  'brand.website': 'https://metabolix.ca',
 
   'footer.license': 'Apache License 2.0',
   'footer.licenseTitle': 'Read the license under which this application is distributed',
-  'footer.availability': 'Available for bioinformatics contracts or employment.',
-  'footer.kofi': 'Support me on Ko-fi',
-  'footer.kofiTitle': 'Support the development of this application with a donation on Ko-fi',
+  'footer.availability': 'Bioinformatics applications for research.',
   'footer.version': 'Version {version}',
 
   'error.title': 'Error',
@@ -249,14 +247,12 @@ const fr = {
   'pdf.generated': 'Généré le {date} par {app} {version}',
   'pdf.page': 'Page {page} sur {pages}',
 
-  'brand.title': 'Maxime Ethier - Consultant en Bio-informatique',
-  'brand.website': 'https://www.maximeethier.com',
+  'brand.title': 'Metabolix',
+  'brand.website': 'https://metabolix.ca',
 
   'footer.license': 'Licence Apache 2.0',
   'footer.licenseTitle': 'Lire la licence sous laquelle cette application est distribuée',
-  'footer.availability': 'Disponible pour des contrats ou un emploi en bio-informatique.',
-  'footer.kofi': 'Soutenez-moi sur Ko-fi',
-  'footer.kofiTitle': 'Soutenir le développement de cette application par un don sur Ko-fi',
+  'footer.availability': 'Applications de bio-informatique pour la recherche.',
   'footer.version': 'Version {version}',
 
   'error.title': 'Erreur',

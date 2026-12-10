@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Maxime Ethier - Consultant en Bioinformatique/Biocomputing Consultant
+ * Copyright 2026 Metabolix - Consultant en Bioinformatique/Biocomputing Consultant
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -97,10 +97,10 @@ describe('buildPdfReport', () => {
     const content = raw(doc)
 
     expect(pages).toBeGreaterThan(2)
-    expect(content.split('(Maxime Ethier - Biocomputing Consultant) Tj').length - 1).toBe(pages)
+    expect(content.split('(Metabolix) Tj').length - 1).toBe(pages)
     expect(content).toContain(`Page ${pages} of ${pages}`)
-    expect(content.split('/URI (https://www.maximeethier.com/en)').length - 1).toBe(pages)
-    expect(content.split('/URI (mailto:contact@maximeethier.com)').length - 1).toBe(pages)
+    expect(content.split('/URI (https://metabolix.ca)').length - 1).toBe(pages)
+    expect(content.split('/URI (mailto:support@metabolix.ca)').length - 1).toBe(pages)
   })
 
   it('keeps tall rows whole at page breaks', () => {
@@ -114,8 +114,8 @@ describe('buildPdfReport', () => {
   it('is translated', () => {
     const content = raw(build('fr'))
 
-    expect(content).toContain('Maxime Ethier - Consultant en Bio-informatique')
-    expect(content).toContain('/URI (https://www.maximeethier.com)')
+    expect(content).toContain('Metabolix')
+    expect(content).toContain('/URI (https://metabolix.ca)')
     expect(content).toContain('Page 1 sur 1')
   })
 
@@ -123,7 +123,7 @@ describe('buildPdfReport', () => {
     const content = raw(build('en'))
 
     expect(content).toContain('/Title (BRCA1 - ClinVar variant report)')
-    expect(content).toContain('/Author (Maxime Ethier - Biocomputing Consultant)')
+    expect(content).toContain('/Author (Metabolix)')
   })
 
   it('uses the requested paper size', () => {
