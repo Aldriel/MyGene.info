@@ -57,7 +57,7 @@ public class MyGeneExplorerApp extends Application {
         AppState state = new AppState();
         controller = new MainController(state, i18n, preferences, new MyGeneService(),
                 requestExecutor());
-        view = new MainView(stage, getHostServices(), state, i18n, controller);
+        view = new MainView(stage, getHostServices()::showDocument, state, i18n, controller);
         view.show(preferences.windowWidth(), preferences.windowHeight(),
                 preferences.windowMaximized());
     }

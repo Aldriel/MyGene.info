@@ -97,5 +97,7 @@ class ErrorMessagesTest {
         assertEquals("Une erreur inattendue est survenue.",
                 ErrorMessages.describe(new IOException(" "), french));
         assertEquals("An unexpected error occurred.", ErrorMessages.describe(null, english));
+        assertEquals("An unexpected error occurred.",
+                ErrorMessages.describe(new IOException((String) null), english));
     }
 }

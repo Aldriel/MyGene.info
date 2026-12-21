@@ -65,6 +65,19 @@ describe('buildExport', () => {
     expect((await textOf(blob)).startsWith('%PDF-')).toBe(true)
   })
 
+  it('falls back to the browser language for the PDF paper size', async () => {
+    const { blob } = await buildExport('pdf', RESULT, rows, en)
+
+    expect(blob.type).toBe('application/pdf')
+  })
+
+  it('uses the interface language when the browser has no language', async () => {
+    vi.stubGlobal('navigator', {})
+    const { blob } = await buildExport('pdf', RESULT, rows, fr)
+
+    expect(blob.type).toBe('application/pdf')
+  })
+
   it('rejects an unknown format', async () => {
     await expect(buildExport('xls', RESULT, rows, en)).rejects.toThrow(RangeError)
   })

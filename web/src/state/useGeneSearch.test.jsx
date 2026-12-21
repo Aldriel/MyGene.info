@@ -77,6 +77,39 @@ describe('useGeneSearch', () => {
     expect(result.current.result.gene.symbol).toBe('TP53')
   })
 
+  it('drops a finished search that was reset while the variants were read', async () => {
+    const { result } = renderHook(() => useGeneSearch())
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input) => {
+        const url = new URL(input)
+        if (url.host === 'mygene.info') {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ hits: [{ _id: '672', symbol: 'BRCA1' }] }),
+          }
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => {
+            result.current.reset()
+            return { total: 0, hits: [] }
+          },
+        }
+      }),
+    )
+
+    let found
+    await act(async () => {
+      found = await result.current.search('BRCA1', 100)
+    })
+
+    expect(found).toBeNull()
+    expect(result.current.status).toBe('idle')
+  })
+
   it('shows an opened result and resets', () => {
     const { result } = renderHook(() => useGeneSearch())
 

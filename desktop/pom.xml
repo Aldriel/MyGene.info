@@ -28,6 +28,9 @@
         <jackson.version>2.18.2</jackson.version>
         <pdfbox.version>3.0.8</pdfbox.version>
         <junit.version>5.11.4</junit.version>
+        <monocle.version>21.0.2</monocle.version>
+        <!-- Headless JavaFX for the view tests (no screen needed, as in CI). -->
+        <headless.javafx>-Dglass.platform=Monocle -Dmonocle.platform=Headless -Dheadless.geometry=1920x1200-32 -Dprism.order=sw -Dprism.text=t2k -Djava.awt.headless=true</headless.javafx>
     </properties>
 
     <dependencies>
@@ -50,6 +53,12 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testfx</groupId>
+            <artifactId>openjfx-monocle</artifactId>
+            <version>${monocle.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -104,6 +113,7 @@
                 <version>3.5.2</version>
                 <configuration>
                     <useModulePath>false</useModulePath>
+                    <argLine>@{argLine} ${headless.javafx}</argLine>
                 </configuration>
             </plugin>
             <plugin>
@@ -112,9 +122,9 @@
                 <version>0.8.12</version>
                 <configuration>
                     <excludes>
-                        <!-- UI wiring, exercised manually rather than by unit tests. -->
+                        <!-- Start-up and the native file choosers, as in the other desktop apps. -->
                         <exclude>org/mygeneexplorer/MyGeneExplorerApp*</exclude>
-                        <exclude>org/mygeneexplorer/ui/**</exclude>
+                        <exclude>org/mygeneexplorer/ui/NativeFileDialogs*</exclude>
                     </excludes>
                 </configuration>
                 <executions>
@@ -129,6 +139,32 @@
                         <goals>
                             <goal>report</goal>
                         </goals>
+                    </execution>
+                    <execution>
+                        <id>check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.95</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

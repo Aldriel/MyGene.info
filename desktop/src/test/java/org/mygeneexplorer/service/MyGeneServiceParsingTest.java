@@ -134,6 +134,9 @@ class MyGeneServiceParsingTest {
         assertEquals(List.of(1L, 2L), variants.stream().map(ClinvarVariant::variantId).toList());
         assertEquals(List.of(), variants.get(0).origins());
         assertEquals(List.of(), variants.get(1).clinicalSignificances());
+        assertTrue(service.parseClinvarVariants(
+                "{\"hits\": [{\"_id\": \"chr1:g.2A>G\", \"clinvar\": {\"variant_id\": null}}]}")
+                .getFirst().variantId() == null);
     }
 
     @Test

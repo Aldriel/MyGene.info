@@ -144,9 +144,10 @@ describe('Footer', () => {
   it('signs with the English brand title, contact, licence and tagline', () => {
     renderWithI18n(<Footer />)
 
-    expect(
-      screen.getByRole('link', { name: '© 2026 Metabolix' }),
-    ).toHaveAttribute('href', 'https://metabolix.ca')
+    expect(screen.getByRole('link', { name: '© 2026 Metabolix' })).toHaveAttribute(
+      'href',
+      'https://metabolix.ca',
+    )
     expect(screen.getByRole('link', { name: 'support@metabolix.ca' })).toHaveAttribute(
       'href',
       'mailto:support@metabolix.ca',
@@ -155,17 +156,16 @@ describe('Footer', () => {
       'href',
       expect.stringMatching(/LICENSE\.txt$/),
     )
-    expect(
-      screen.getByText('Bioinformatics applications for research.'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Bioinformatics applications for research.')).toBeInTheDocument()
   })
 
   it('signs with the French business title and website', () => {
     renderWithI18n(<Footer />, { language: 'fr' })
 
-    expect(
-      screen.getByRole('link', { name: '© 2026 Metabolix' }),
-    ).toHaveAttribute('href', 'https://metabolix.ca')
+    expect(screen.getByRole('link', { name: '© 2026 Metabolix' })).toHaveAttribute(
+      'href',
+      'https://metabolix.ca',
+    )
     expect(
       screen.getByText('Applications de bio-informatique pour la recherche.'),
     ).toBeInTheDocument()

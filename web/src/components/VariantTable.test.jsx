@@ -65,6 +65,7 @@ describe('VariantTable', () => {
     expect(within(rows[1]).getByText('Pathogenic')).toHaveAttribute('data-category', 'pathogenic')
     expect(within(rows[1]).getByText('germline, somatic')).toBeInTheDocument()
     expect(within(rows[4]).queryByRole('link')).toBeNull()
+    expect(within(rows[4]).getAllByText('—').length).toBeGreaterThan(0)
     expect(screen.getByText('Showing 5 of 5 loaded · 13,542 in ClinVar')).toBeInTheDocument()
   })
 
@@ -118,6 +119,16 @@ describe('VariantTable', () => {
     renderTable()
 
     expect(screen.queryByRole('button', { name: 'Clear filter' })).toBeNull()
+  })
+
+  it('shows a dash when the HGVS notation is missing', () => {
+    renderTable({
+      rows: [{ ...VARIANTS[0], hgvs: null }],
+      loaded: 1,
+      total: 1,
+    })
+
+    expect(screen.getByText('—')).toBeInTheDocument()
   })
 
   it('explains when the gene has no variant', () => {

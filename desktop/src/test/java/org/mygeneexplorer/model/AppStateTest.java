@@ -43,6 +43,10 @@ class AppStateTest {
         assertNull(state.getResult());
         assertEquals("Ready.", state.getStatus().render(ENGLISH));
         assertTrue(state.getRecentSearches().isEmpty());
+        assertEquals(state.isQueryInvalid(), state.queryInvalidProperty().get());
+        assertEquals(state.getResult(), state.resultProperty().get());
+        assertEquals(state.getStatus(), state.statusProperty().get());
+        assertEquals(state.getMaxVariants(), state.maxVariantsProperty().get());
     }
 
     @Test

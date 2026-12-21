@@ -142,9 +142,7 @@ describe('App', () => {
       'Aucun gène humain trouvé pour le symbole « NOPE1 ».',
     )
     expect(screen.getByRole('button', { name: 'Rechercher' })).toBeInTheDocument()
-    expect(
-      screen.getByText('© 2026 Metabolix'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('© 2026 Metabolix')).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('fr')
     expect(storedPreferences().language).toBe('fr')
   })
@@ -250,6 +248,16 @@ describe('App', () => {
     expect(screen.getByText('Showing 5 of 5 loaded · 13,542 in ClinVar')).toBeInTheDocument()
     expect(screen.getByText(/^Results opened from BRCA1_clinvar\.json/)).toBeInTheDocument()
     expect(window.location.search).toBe('?gene=BRCA1')
+  })
+
+  it('reports an unreadable results file', async () => {
+    const { user } = renderApp()
+    const file = new File(['{}'], 'broken.json', { type: 'application/json' })
+    file.text = () => Promise.reject(new Error('disk'))
+
+    await user.upload(screen.getByTestId('result-file-input'), file)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to read broken.json.')
   })
 
   it('reports an invalid results file and keeps the current screen', async () => {

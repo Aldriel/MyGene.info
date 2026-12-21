@@ -38,10 +38,12 @@ describe('describeError', () => {
     [new ApiError('x', { code: 'http', host: 'a.org', status: 400 }), 'rejected the request'],
     [new ApiError('x', { code: 'http', host: 'a.org', status: 418 }), 'Unexpected response'],
     [new ApiError('Raw message'), 'Raw message'],
+    [new ApiError(''), 'An unexpected error occurred.'],
     [new ResultFileError('unreadable', 'a.json'), 'Unable to read a.json.'],
     [new ResultFileError('invalid', 'a.json'), 'a.json is not a valid'],
     [new ResultFileError('unsupported', 'a.json'), 'newer version'],
     [new Error('Boom'), 'Boom'],
+    [new Error(''), 'An unexpected error occurred.'],
     [null, 'An unexpected error occurred.'],
   ])('describes %o in English', (error, expected) => {
     expect(describeError(error, en)).toContain(expected)

@@ -143,4 +143,27 @@ describe('buildPdfReport', () => {
     expect(doc.getNumberOfPages()).toBe(1)
     expect(raw(doc)).toContain('No variant to summarize.')
   })
+
+  it('shortens a footer that does not fit the page', () => {
+    const content = raw(
+      buildPdfReport(RESULT, RESULT.clinvar.variants, {
+        translator: createTranslator('en'),
+        appVersion: 'v'.repeat(400),
+        paper: 'letter',
+        generatedAt: GENERATED_AT,
+      }),
+    )
+
+    expect(content).toContain('...')
+    expect(content).not.toContain('v'.repeat(400))
+  })
+
+  it('continues a long summary on the next page', () => {
+    const result = {
+      ...RESULT,
+      gene: { ...RESULT.gene, summary: 'word '.repeat(800) },
+    }
+
+    expect(build('en', { result }).getNumberOfPages()).toBeGreaterThan(1)
+  })
 })
