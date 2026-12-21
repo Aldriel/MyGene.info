@@ -141,6 +141,17 @@ describe('parseResultJson', () => {
     expect(new Set(keys).size).toBe(2)
   })
 
+  it('treats a missing variant list as empty', () => {
+    const doc = JSON.parse(DESKTOP_JSON)
+    doc.clinvar.variants = null
+    doc.gene.aliases = 'P53'
+
+    const parsed = parseResultJson(JSON.stringify(doc), 'a.json')
+
+    expect(parsed.clinvar.variants).toEqual([])
+    expect(parsed.gene.aliases).toEqual([])
+  })
+
   it('counts the variants when the total is missing', () => {
     const doc = JSON.parse(DESKTOP_JSON)
     delete doc.clinvar.total

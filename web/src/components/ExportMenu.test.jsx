@@ -51,6 +51,8 @@ describe('ExportMenu', () => {
     const button = screen.getByRole('button', { name: /Export/ })
 
     await user.click(button)
+    await user.keyboard('{ArrowDown}')
+    expect(screen.getByRole('menu')).toBeInTheDocument()
     await user.keyboard('{Escape}')
 
     expect(screen.queryByRole('menu')).toBeNull()

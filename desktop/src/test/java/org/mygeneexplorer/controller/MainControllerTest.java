@@ -293,6 +293,18 @@ class MainControllerTest {
     }
 
     @Test
+    void namesTheRootPathWhenItCannotBeWritten() {
+        state.setResult(sampleResult());
+        Path root = Path.of("/");
+
+        assertFalse(controller.exportJson(root));
+
+        assertTrue(state.getStatus().error());
+        assertTrue(status().contains("/"), status());
+        assertTrue(controller.lastDirectory().isEmpty());
+    }
+
+    @Test
     void rejectsInvalidFileAndKeepsCurrentResult() throws IOException {
         SearchResult current = sampleResult();
         state.setResult(current);

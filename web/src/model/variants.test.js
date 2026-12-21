@@ -18,6 +18,17 @@ import { describe, expect, it } from 'vitest'
 import { variant, VARIANTS } from '../test/fixtures.js'
 import { clinvarUrl, matchesFilter, sortVariants } from './variants.js'
 
+describe('matchesFilter and sortVariants', () => {
+  it('matches a missing HGVS as empty text', () => {
+    const bare = { ...variant(1, ['Benign']), hgvs: null }
+
+    expect(matchesFilter(bare, { text: 'chr', category: '' })).toBe(false)
+    expect(
+      sortVariants([bare, variant(2, ['Benign'])], { column: 'hgvs', direction: 'asc' })[0],
+    ).toBe(bare)
+  })
+})
+
 describe('clinvarUrl', () => {
   it('links to the ClinVar variation page', () => {
     expect(clinvarUrl(variant(55001, []))).toBe(

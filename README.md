@@ -59,7 +59,7 @@ cd web
 npm install
 npm run dev              # development server on http://localhost:5173
 npm test                 # unit and component tests (Vitest + Testing Library)
-npm run test:coverage    # tests with coverage report in web/coverage
+npm run test:coverage    # tests with coverage report in web/coverage (95% lines, 90% branches)
 npm run build            # production build in web/dist
 npm run format           # format the code with Prettier
 ```
@@ -93,6 +93,7 @@ Requirements: JDK 21 and Maven 3.9 or later.
 cd desktop
 mvn javafx:run           # launch the application
 mvn test                 # unit tests (JUnit 5), coverage report in target/site/jacoco
+mvn verify               # tests plus the coverage thresholds (95% lines, 90% branches)
 ```
 
 To build the portable Windows distribution (PowerShell, JDK 21 in `JAVA_HOME`):
@@ -143,7 +144,10 @@ Both clients share the same test strategy:
   search flow, loading, empty and error states, superseded searches, language and text size
   switching, recent searches, shareable links and browser history, filtering and sorting,
   exports and opening a results file.
-- **Controller** (desktop): user actions unit tested without a user interface.
+- **User interface** (desktop): JavaFX views, menus, dialogs and the search controller, driven
+  on headless JavaFX (Monocle). Only application start-up and the native file choosers stay
+  outside the coverage report.
+- **Controller** (desktop): user actions, including a successful or failed search.
 
 Continuous integration runs formatting checks, both test suites and the web build on every
 push to `main` and on every pull request.

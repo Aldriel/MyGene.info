@@ -71,6 +71,10 @@ export default defineConfig({
       include: ['src/**/*.{js,jsx}'],
       exclude: ['src/main.jsx', 'src/test/**', 'src/**/*.test.{js,jsx}'],
       reporter: ['text', 'html'],
+      thresholds: {
+        lines: 95,
+        branches: 90,
+      },
     },
   },
 })

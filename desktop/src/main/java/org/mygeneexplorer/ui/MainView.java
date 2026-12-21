@@ -16,7 +16,6 @@
 
 package org.mygeneexplorer.ui;
 
-import javafx.application.HostServices;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
@@ -51,7 +50,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.mygeneexplorer.AppInfo;
 import org.mygeneexplorer.controller.MainController;
@@ -62,12 +60,12 @@ import org.mygeneexplorer.model.SearchResult;
 import org.mygeneexplorer.model.StatusMessage;
 import org.mygeneexplorer.prefs.UserPreferences;
 
-import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
@@ -91,7 +89,7 @@ public final class MainView {
             MainView.class.getResource("app.css")).toExternalForm();
 
     private final Stage stage;
-    private final HostServices hostServices;
+    private final Consumer<String> openUrl;
     private final AppState state;
     private final I18n i18n;
     private final MainController controller;
@@ -108,23 +106,40 @@ public final class MainView {
     private final Node welcomeView;
     private final Node resultsView;
     private final Dialogs dialogs;
+    private final FileDialogs fileDialogs;
 
     /**
      * Builds the window content and binds it to the state.
      *
-     * @param stage        primary stage of the application
-     * @param hostServices opens web pages and e-mail links
-     * @param state        state to display
-     * @param i18n         current language
-     * @param controller   receives the user's actions
+     * @param stage      primary stage of the application
+     * @param openUrl    opens web pages and e-mail links
+     * @param state      state to display
+     * @param i18n       current language
+     * @param controller receives the user's actions
      */
-    public MainView(Stage stage, HostServices hostServices, AppState state, I18n i18n,
+    public MainView(Stage stage, Consumer<String> openUrl, AppState state, I18n i18n,
                     MainController controller) {
+        this(stage, openUrl, state, i18n, controller, new NativeFileDialogs());
+    }
+
+    /**
+     * Builds the window with the given file dialogs, used by the tests.
+     *
+     * @param stage       primary stage of the application
+     * @param openUrl     opens web pages and e-mail links
+     * @param state       state to display
+     * @param i18n        current language
+     * @param controller  receives the user's actions
+     * @param fileDialogs opens and saves files
+     */
+    MainView(Stage stage, Consumer<String> openUrl, AppState state, I18n i18n,
+             MainController controller, FileDialogs fileDialogs) {
         this.stage = stage;
-        this.hostServices = hostServices;
+        this.openUrl = openUrl;
         this.state = state;
         this.i18n = i18n;
         this.controller = controller;
+        this.fileDialogs = fileDialogs;
         this.dialogs = new Dialogs(stage, root, STYLESHEET);
 
         geneCard = new GeneCard(i18n, this::openUrl);
@@ -503,8 +518,7 @@ public final class MainView {
     /** Asks for a destination, then exports the visible rows of the table as CSV. */
     private void exportCsv() {
         Messages m = i18n.messages();
-        chooseSaveFile(m.get("dialog.exportCsv.title"), "csv",
-                new FileChooser.ExtensionFilter(m.get("file.csv"), "*.csv"))
+        chooseSaveFile(m.get("dialog.exportCsv.title"), "csv", m.get("file.csv"), "*.csv")
                 .ifPresent(file -> reportFailure(controller.exportCsv(file,
                         variantPane.visibleVariants(), Locale.getDefault(Locale.Category.FORMAT))));
     }
@@ -512,16 +526,14 @@ public final class MainView {
     /** Asks for a destination, then exports the complete result as JSON. */
     private void exportJson() {
         Messages m = i18n.messages();
-        chooseSaveFile(m.get("dialog.exportJson.title"), "json",
-                new FileChooser.ExtensionFilter(m.get("file.json"), "*.json"))
+        chooseSaveFile(m.get("dialog.exportJson.title"), "json", m.get("file.json"), "*.json")
                 .ifPresent(file -> reportFailure(controller.exportJson(file)));
     }
 
     /** Asks for a destination, then exports a PDF report listing the visible rows. */
     private void exportPdf() {
         Messages m = i18n.messages();
-        chooseSaveFile(m.get("dialog.exportPdf.title"), "pdf",
-                new FileChooser.ExtensionFilter(m.get("file.pdf"), "*.pdf"))
+        chooseSaveFile(m.get("dialog.exportPdf.title"), "pdf", m.get("file.pdf"), "*.pdf")
                 .ifPresent(file -> reportFailure(controller.exportPdf(file,
                         variantPane.visibleVariants(), Locale.getDefault(Locale.Category.FORMAT))));
     }
@@ -529,43 +541,28 @@ public final class MainView {
     /** Asks for a JSON file exported earlier, then opens it. */
     private void openResults() {
         Messages m = i18n.messages();
-        FileChooser chooser = fileChooser(m.get("dialog.open.title"),
-                new FileChooser.ExtensionFilter(m.get("file.json"), "*.json"));
-        File file = chooser.showOpenDialog(stage);
-        if (file != null) {
-            reportFailure(controller.openResults(file.toPath()));
-        }
+        fileDialogs.openJson(stage, m.get("dialog.open.title"), m.get("file.json"),
+                lastDirectory()).ifPresent(file -> reportFailure(controller.openResults(file)));
     }
 
     /**
      * Shows a save dialog preset with a file name derived from the current result.
      *
-     * @param title     dialog title
-     * @param extension file extension, without the dot
-     * @param filter    file type filter
+     * @param title       dialog title
+     * @param extension   file extension, without the dot
+     * @param filterLabel label of the file type filter
+     * @param pattern     file type pattern, e.g. {@code "*.csv"}
      * @return the chosen file, empty if the user cancelled
      */
-    private Optional<Path> chooseSaveFile(String title, String extension,
-                                          FileChooser.ExtensionFilter filter) {
-        FileChooser chooser = fileChooser(title, filter);
-        chooser.setInitialFileName(controller.suggestedFileName(extension));
-        File file = chooser.showSaveDialog(stage);
-        return Optional.ofNullable(file).map(File::toPath);
+    private Optional<Path> chooseSaveFile(String title, String extension, String filterLabel,
+                                          String pattern) {
+        return fileDialogs.save(stage, title, controller.suggestedFileName(extension),
+                filterLabel, pattern, lastDirectory());
     }
 
-    /**
-     * Creates a file chooser opening in the last directory used.
-     *
-     * @param title  dialog title
-     * @param filter file type filter
-     * @return the file chooser
-     */
-    private FileChooser fileChooser(String title, FileChooser.ExtensionFilter filter) {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle(title);
-        chooser.getExtensionFilters().add(filter);
-        controller.lastDirectory().map(Path::toFile).ifPresent(chooser::setInitialDirectory);
-        return chooser;
+    /** @return the last directory used for files, or {@code null} */
+    private Path lastDirectory() {
+        return controller.lastDirectory().orElse(null);
     }
 
     /**
@@ -591,7 +588,7 @@ public final class MainView {
      * @param url address to open
      */
     private void openUrl(String url) {
-        hostServices.showDocument(url);
+        openUrl.accept(url);
     }
 
     /**

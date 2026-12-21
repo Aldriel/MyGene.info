@@ -110,6 +110,37 @@ class ResultFilesTest {
     }
 
     @Test
+    void rejectsANullDocument() {
+        assertEquals(Reason.INVALID_FORMAT, loadFails("null").reason());
+    }
+
+    @Test
+    void rejectsDocumentsWithoutQueryOrDate() {
+        String json = """
+                {"format": "mygene-explorer/search-result", "formatVersion": 1,
+                 "gene": {"symbol": "TP53"}}
+                """;
+
+        assertEquals(Reason.INVALID_FORMAT, loadFails(json).reason());
+    }
+
+    @Test
+    void rejectsDocumentsMissingOneRequiredField() {
+        assertEquals(Reason.INVALID_FORMAT, loadFails("""
+                {"format": "mygene-explorer/search-result", "formatVersion": 1,
+                 "query": "TP53", "retrievedAt": "2026-01-01T00:00:00Z", "gene": {}}
+                """).reason());
+        assertEquals(Reason.INVALID_FORMAT, loadFails("""
+                {"format": "mygene-explorer/search-result", "formatVersion": 1,
+                 "retrievedAt": "2026-01-01T00:00:00Z", "gene": {"symbol": "TP53"}}
+                """).reason());
+        assertEquals(Reason.INVALID_FORMAT, loadFails("""
+                {"format": "mygene-explorer/search-result", "formatVersion": 1,
+                 "query": "TP53", "gene": {"symbol": "TP53"}}
+                """).reason());
+    }
+
+    @Test
     void rejectsDocumentsWithoutRequiredFields() {
         String json = """
                 {"format": "mygene-explorer/search-result", "formatVersion": 1,

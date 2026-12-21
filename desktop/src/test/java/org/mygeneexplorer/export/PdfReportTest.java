@@ -168,6 +168,15 @@ class PdfReportTest {
         assertTrue(text.contains("ABC1"));
         assertTrue(text.contains("No variant to summarize."));
         assertTrue(text.contains("No ClinVar variant found for this gene."));
+
+        GeneInfo blank = new GeneInfo("x", "ABC1", "  ", null, "\t", null, null, List.of());
+        SearchResult blankResult = new SearchResult("abc1", blank,
+                new ClinvarResult(1, List.of(variant(null, "chr1:g.1A>G", "Benign", "germline"))),
+                GENERATED);
+        String blankText = render(blankResult, blankResult.clinvar().variants(), ENGLISH,
+                Locale.US);
+        assertTrue(blankText.contains("ABC1"));
+        assertTrue(blankText.contains("—") || blankText.contains("chr1:g.1A>G"));
     }
 
     @Test
@@ -204,6 +213,21 @@ class PdfReportTest {
         assertEquals(hgvs, String.join("", broken));
 
         assertEquals(List.of(""), PdfReport.wrap("", HELVETICA, 10, 60));
+    }
+
+    @Test
+    void shortensAFooterThatDoesNotFitThePage() throws IOException {
+        Path file = tempDir.resolve("footer.pdf");
+        SearchResult result = result(List.of());
+
+        PdfReport.write(file, result, List.of(), ENGLISH, "v".repeat(400), Locale.US,
+                GENERATED);
+
+        try (PDDocument document = Loader.loadPDF(file.toFile())) {
+            String text = new PDFTextStripper().getText(document);
+            assertTrue(text.contains("…") || text.contains("..."), text);
+            assertFalse(text.contains("v".repeat(400)), text);
+        }
     }
 
     @Test

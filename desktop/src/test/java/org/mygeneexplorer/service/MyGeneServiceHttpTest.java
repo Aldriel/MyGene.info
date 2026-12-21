@@ -211,6 +211,18 @@ class MyGeneServiceHttpTest {
     }
 
     @Test
+    void omitsTheDefaultPortFromTheHostName() {
+        MyGeneService service = new MyGeneService(HttpClient.newHttpClient(),
+                URI.create("http://mygene.invalid/v3"), URI.create("http://myvariant.invalid/v1"),
+                TEST_TIMEOUT);
+
+        ApiException error = assertThrows(ApiException.class, () -> service.findGene("BRCA1"));
+
+        assertEquals("mygene.invalid", error.host());
+        assertEquals(ApiException.Reason.UNREACHABLE, error.reason());
+    }
+
+    @Test
     void reportsUnreachableServer() throws IOException {
         int closedPort;
         try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
@@ -248,6 +260,25 @@ class MyGeneServiceHttpTest {
 
         Throwable thrown = outcome.get(2, TimeUnit.SECONDS);
         assertInstanceOf(InterruptedException.class, thrown);
+    }
+
+    @Test
+    void createTasksRunTheLookups() throws Exception {
+        body = """
+                {"total": 1, "hits": [{"_id": "672", "symbol": "BRCA1", "entrezgene": 672}]}
+                """;
+
+        var geneTask = service().createGeneTask("BRCA1");
+        geneTask.run();
+        assertEquals("BRCA1", geneTask.get().orElseThrow().symbol());
+
+        body = """
+                {"total": 1, "hits": [{"_id": "chr17:g.1A>G",
+                  "clinvar": {"variant_id": 7, "rcv": {"clinical_significance": "Benign"}}}]}
+                """;
+        var clinvarTask = service().createClinvarTask("BRCA1", 10);
+        clinvarTask.run();
+        assertEquals(1, clinvarTask.get().variants().size());
     }
 
     @Test

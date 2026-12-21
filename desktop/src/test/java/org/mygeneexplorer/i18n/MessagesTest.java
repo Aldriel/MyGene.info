@@ -95,6 +95,8 @@ class MessagesTest {
     @Test
     void marksUnknownKeys() {
         assertEquals("!no.such.key!", english.get("no.such.key"));
+        assertEquals(null, english.pattern("no.such.key"));
+        assertEquals(english.get("search.button"), english.pattern("search.button"));
     }
 
     @Test

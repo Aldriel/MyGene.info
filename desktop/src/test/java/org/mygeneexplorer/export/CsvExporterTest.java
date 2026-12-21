@@ -74,6 +74,7 @@ class CsvExporterTest {
             "a,b|`\"a,b\"`",
             "say \"hi\"|`\"say \"\"hi\"\"\"`",
             "`line\nbreak`|`\"line\nbreak\"`",
+            "`line\rbreak`|`\"line\rbreak\"`",
             "=SUM(A1)|'=SUM(A1)",
             "+1|'+1",
             "-1|'-1",
