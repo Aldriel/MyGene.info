@@ -19,10 +19,12 @@ package org.mygeneexplorer.service;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mygeneexplorer.FxThread;
 import org.mygeneexplorer.model.ClinvarResult;
 import org.mygeneexplorer.model.GeneInfo;
 
@@ -64,6 +66,12 @@ class MyGeneServiceHttpTest {
     private volatile int status = 200;
     private volatile String body = "{}";
     private volatile long delayMillis;
+
+    @BeforeAll
+    static void javaFx() {
+        // Task notifies completion through Platform.runLater.
+        FxThread.start();
+    }
 
     @BeforeEach
     void startServer() throws IOException {
